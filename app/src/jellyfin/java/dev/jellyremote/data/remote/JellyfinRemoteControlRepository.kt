@@ -106,6 +106,9 @@ class JellyfinRemoteControlRepository @Inject constructor(
 
     private val onAirByChannel = ConcurrentHashMap<String, OnAir>()
 
+    /** Channels whose lookup just failed, and when to try again: not on every update, a second apart. */
+    private val onAirRetryAt = ConcurrentHashMap<String, LocalDateTime>()
+
     /**
      * Fills in the program on air for devices watching live TV. The server's session keeps the program
      * that was on when the channel was tuned, so it goes stale; ask the guide instead, once per program.
@@ -127,6 +130,7 @@ class JellyfinRemoteControlRepository @Inject constructor(
     private suspend fun programOnAir(channelId: String): OnAir? {
         val now = LocalDateTime.now()
         onAirByChannel[channelId]?.takeIf { now.isBefore(it.validUntil) }?.let { return it }
+        if (onAirRetryAt[channelId]?.let { now.isBefore(it) } == true) return null
         return api.call { login ->
             val program = liveTvApi.getChannel(UUID.fromString(channelId), login.userUuid).content.currentProgram
             val end = program?.endDate?.takeIf { it.isAfter(now) }
@@ -138,9 +142,15 @@ class JellyfinRemoteControlRepository @Inject constructor(
                 validUntil = end ?: now.plusMinutes(NO_GUIDE_RECHECK_MINUTES),
             )
         }
-            .onFailure { Log.w(TAG, "Couldn't look up what's on $channelId", it) }
+            .onFailure {
+                Log.w(TAG, "Couldn't look up what's on $channelId", it)
+                onAirRetryAt[channelId] = now.plusMinutes(FAILED_LOOKUP_RETRY_MINUTES)
+            }
             .getOrNull()
-            ?.also { onAirByChannel[channelId] = it }
+            ?.also {
+                onAirByChannel[channelId] = it
+                onAirRetryAt.remove(channelId)
+            }
     }
 
     override suspend fun send(sessionId: String, command: PlaybackCommand): Result<Unit> = api.call { login ->
@@ -266,6 +276,7 @@ class JellyfinRemoteControlRepository @Inject constructor(
         const val RETRY_DELAY_MS = 3_000L
         const val MAX_TRANSFER_ITEMS = 100
         const val NO_GUIDE_RECHECK_MINUTES = 5L
+        const val FAILED_LOOKUP_RETRY_MINUTES = 1L
     }
 }
 

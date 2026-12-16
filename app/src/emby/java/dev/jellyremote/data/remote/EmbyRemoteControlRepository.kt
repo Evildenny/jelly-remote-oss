@@ -158,6 +158,9 @@ class EmbyRemoteControlRepository @Inject constructor(
 
     private val onAirByChannel = ConcurrentHashMap<String, OnAir>()
 
+    /** Channels whose lookup just failed, and when to try again: not on every update, a second apart. */
+    private val onAirRetryAt = ConcurrentHashMap<String, LocalDateTime>()
+
     /** Fills in the program on air for devices watching live TV, from the guide, once per program. */
     private suspend fun List<RemoteSession>.withProgramsOnAir(): List<RemoteSession> = map { session ->
         val playing = session.nowPlaying?.takeIf { it.isLive } ?: return@map session
@@ -176,6 +179,7 @@ class EmbyRemoteControlRepository @Inject constructor(
     private suspend fun programOnAir(channelId: String): OnAir? {
         val now = LocalDateTime.now()
         onAirByChannel[channelId]?.takeIf { now.isBefore(it.validUntil) }?.let { return it }
+        if (onAirRetryAt[channelId]?.let { now.isBefore(it) } == true) return null
         return api.call { login ->
             val program = get<EmbyItem>("LiveTv/Channels/$channelId", mapOf("UserId" to login.userId)).currentProgram
             val end = program?.endDate?.toLocalDateTime()?.takeIf { it.isAfter(now) }
@@ -187,9 +191,15 @@ class EmbyRemoteControlRepository @Inject constructor(
                 validUntil = end ?: now.plusMinutes(NO_GUIDE_RECHECK_MINUTES),
             )
         }
-            .onFailure { Log.w(TAG, "Couldn't look up what's on $channelId", it) }
+            .onFailure {
+                Log.w(TAG, "Couldn't look up what's on $channelId", it)
+                onAirRetryAt[channelId] = now.plusMinutes(FAILED_LOOKUP_RETRY_MINUTES)
+            }
             .getOrNull()
-            ?.also { onAirByChannel[channelId] = it }
+            ?.also {
+                onAirByChannel[channelId] = it
+                onAirRetryAt.remove(channelId)
+            }
     }
 
     override suspend fun send(sessionId: String, command: PlaybackCommand): Result<Unit> = api.call {
@@ -269,6 +279,7 @@ class EmbyRemoteControlRepository @Inject constructor(
         const val TAG = "RemoteControl"
         const val RETRY_DELAY_MS = 3_000L
         const val NO_GUIDE_RECHECK_MINUTES = 5L
+        const val FAILED_LOOKUP_RETRY_MINUTES = 1L
         const val SESSIONS_INTERVAL_MS = 1_500
         const val KEEP_ALIVE_MS = 30_000L
         const val NORMAL_CLOSURE = 1000

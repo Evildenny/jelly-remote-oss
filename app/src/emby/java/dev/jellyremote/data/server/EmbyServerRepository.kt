@@ -86,8 +86,8 @@ class EmbyServerRepository @Inject constructor(
     }.getOrNull()
 
     /**
-     * What the user might have meant: as typed if it has a scheme and port; otherwise http on Emby's
-     * ports, then https. Each also with Emby's `/emby` path, which reverse proxies often use.
+     * What the user might have meant: as typed if it has a scheme and port; otherwise https, then http
+     * on Emby's ports. Each also with Emby's `/emby` path, which reverse proxies often use.
      */
     private fun addressCandidates(input: String): List<String> {
         val uri = runCatching { URI(if ("://" in input) input else "http://$input") }.getOrNull()
@@ -101,9 +101,10 @@ class EmbyServerRepository @Inject constructor(
                 uri.port != -1 -> add("${uri.scheme}://$hostPart:${uri.port}")
                 hasScheme -> add("${uri.scheme}://$hostPart")
                 else -> {
-                    ServerBrand.DEFAULT_PORTS.forEach { add("http://$hostPart:$it") }
+                    // HTTPS first: a server that answers both ways is used the safe way.
                     add("https://$hostPart:$HTTPS_PORT")
                     add("https://$hostPart")
+                    ServerBrand.DEFAULT_PORTS.forEach { add("http://$hostPart:$it") }
                     add("http://$hostPart")
                 }
             }
