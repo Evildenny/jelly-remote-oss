@@ -149,4 +149,6 @@
     <string name="notification_sleep_30">Sleep-Timer: 30 Minuten</string>
     <string name="notification_sleep_off">Sleep-Timer ausschalten</string>
     <string name="remote_app_not_open_help">Jellyfin ist offen, aber das hier bleibt?</string>
+    <string name="more_options">Weitere Optionen</string>
+    <string name="change">Ändern</string>
 </resources>

@@ -72,7 +72,8 @@ fun ItemScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(state.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                // The header below names the item; the bar only carries Back.
+                title = {},
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.back))
@@ -188,10 +189,7 @@ private fun PlayButtons(
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(onClick = { onPlay(PlayMode.Next, false) }, enabled = enabled) { Text(stringResource(R.string.play_next)) }
-            TextButton(onClick = { onPlay(PlayMode.Last, false) }, enabled = enabled) {
-                Icon(painterResource(R.drawable.ic_queue), contentDescription = null, Modifier.size(18.dp))
-                Text(stringResource(R.string.add_to_queue), Modifier.padding(start = 8.dp))
-            }
+            TextButton(onClick = { onPlay(PlayMode.Last, false) }, enabled = enabled) { Text(stringResource(R.string.add_to_queue)) }
         }
     }
 }

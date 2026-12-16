@@ -1,10 +1,14 @@
 package dev.jellyremote.ui.devices
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import dev.jellyremote.ui.common.rememberHaptics
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Surface
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
@@ -28,7 +32,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -89,7 +92,22 @@ fun DevicesScreen(
                     IconButton(onClick = viewModel::refresh) {
                         Icon(painterResource(R.drawable.ic_refresh), contentDescription = stringResource(R.string.refresh))
                     }
-                    TextButton(onClick = viewModel::signOut) { Text(stringResource(R.string.sign_out)) }
+                    var showMenu by remember { mutableStateOf(false) }
+                    Box {
+                        IconButton(onClick = { showMenu = true }) {
+                            Icon(painterResource(R.drawable.ic_more_vert), contentDescription = stringResource(R.string.more_options))
+                        }
+                        DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.sign_out)) },
+                                leadingIcon = { Icon(painterResource(R.drawable.ic_logout), contentDescription = null) },
+                                onClick = {
+                                    showMenu = false
+                                    viewModel.signOut()
+                                },
+                            )
+                        }
+                    }
                 },
             )
         },
@@ -128,44 +146,49 @@ fun DevicesScreen(
 @Composable
 internal fun DeviceRow(device: RemoteSession, isSelected: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    Surface(
-        onClick = onClick,
-        shape = MaterialTheme.shapes.large,
-        color = if (isSelected) colors.primaryContainer.copy(alpha = 0.45f) else colors.surface,
-        border = if (isSelected) BorderStroke(1.dp, colors.primary.copy(alpha = 0.6f)) else null,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+    val haptics = rememberHaptics()
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(if (isSelected) colors.primaryContainer else Color.Transparent)
+            .clickable {
+                haptics.select()
+                onClick()
+            }
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             DeviceBadge(device, isSelected)
             Column(Modifier.weight(1f).padding(start = 16.dp)) {
                 Text(
                     device.deviceName,
                     style = MaterialTheme.typography.titleMedium,
+                    color = if (isSelected) colors.onPrimaryContainer else colors.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     listOfNotNull(device.client, device.userName).joinToString(" · "),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant,
+                    color = if (isSelected) colors.onPrimaryContainer else colors.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 device.nowPlaying?.let { item ->
                     Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            Modifier
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(if (device.isPaused) colors.onSurfaceVariant else colors.secondary),
+                        Icon(
+                            painterResource(if (device.isPaused) R.drawable.ic_pause else R.drawable.ic_equalizer),
+                            contentDescription = null,
+                            tint = if (device.isPaused) colors.onSurfaceVariant else colors.primary,
+                            modifier = Modifier.size(16.dp),
                         )
                         Text(
                             stringResource(if (device.isPaused) R.string.devices_paused else R.string.devices_playing, item.title),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = if (device.isPaused) colors.onSurfaceVariant else colors.secondary,
+                            color = if (isSelected) colors.onPrimaryContainer else colors.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(start = 8.dp),
+                            modifier = Modifier.padding(start = 6.dp),
                         )
                     }
                 }
@@ -178,7 +201,6 @@ internal fun DeviceRow(device: RemoteSession, isSelected: Boolean, onClick: () -
                     modifier = Modifier.padding(start = 8.dp),
                 )
             }
-        }
     }
 }
 
@@ -191,7 +213,7 @@ private fun DeviceBadge(device: RemoteSession, isSelected: Boolean) {
         Modifier
             .size(52.dp)
             .clip(MaterialTheme.shapes.medium)
-            .background(if (isSelected) colors.primaryContainer else colors.surfaceContainerHighest),
+            .background(colors.surfaceContainerHighest),
         contentAlignment = Alignment.Center,
     ) {
         if (artwork != null) {
@@ -200,7 +222,7 @@ private fun DeviceBadge(device: RemoteSession, isSelected: Boolean) {
             Icon(
                 painterResource(deviceIcon(device.client)),
                 contentDescription = null,
-                tint = if (isSelected) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                tint = colors.onSurfaceVariant,
             )
         }
     }

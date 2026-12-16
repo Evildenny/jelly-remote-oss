@@ -16,6 +16,7 @@ import dev.jellyremote.data.remote.RemoteControlRepository
 import dev.jellyremote.data.remote.RemoteSession
 import dev.jellyremote.data.remote.currentTarget
 import dev.jellyremote.data.remote.playOnSelectedDevice
+import dev.jellyremote.review.ReviewPrompt
 import dev.jellyremote.ui.navigation.ItemRoute
 import dev.jellyremote.util.userMessage
 import kotlinx.coroutines.async
@@ -60,6 +61,7 @@ class ItemViewModel @Inject constructor(
     private val library: LibraryRepository,
     private val remoteControl: RemoteControlRepository,
     private val waker: PlaybackWaker,
+    private val reviewPrompt: ReviewPrompt = ReviewPrompt.None,
 ) : ViewModel() {
 
     private val route = savedStateHandle.toRoute<ItemRoute>()
@@ -139,6 +141,7 @@ class ItemViewModel @Inject constructor(
             }
             _events.send(event)
             _uiState.update { it.copy(isStarting = false) }
+            if (outcome is PlayOutcome.Started) reviewPrompt.recordWin()
         }
     }
 }

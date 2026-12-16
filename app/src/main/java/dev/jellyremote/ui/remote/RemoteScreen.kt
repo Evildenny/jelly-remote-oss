@@ -1,8 +1,6 @@
 package dev.jellyremote.ui.remote
 
 import android.os.Build
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.shadow
@@ -15,7 +13,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -26,6 +23,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.semantics.Role
+import dev.jellyremote.ui.common.rememberHaptics
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -258,35 +258,28 @@ fun RemoteScreen(
                             modifier = Modifier.padding(bottom = 16.dp),
                         )
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        FilledTonalButton(onClick = viewModel::stop, enabled = state.canControl) {
-                            Icon(painterResource(R.drawable.ic_stop), contentDescription = null, Modifier.size(18.dp))
-                            Text(stringResource(R.string.stop), Modifier.padding(start = 8.dp))
+                    // Secondary actions: one row of labeled icons, not a wall of buttons.
+                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                        ActionButton(R.drawable.ic_stop, stringResource(R.string.stop), viewModel::stop, enabled = state.canControl)
+                        val timer = state.sleepTimer
+                        ActionButton(
+                            R.drawable.ic_bedtime,
+                            when (timer) {
+                                is SleepTimer.Mode.At -> stringResource(R.string.sleep_timer_remaining, formatTicks(timer.remainingMillis() * 10_000L))
+                                is SleepTimer.Mode.EndOfItem -> stringResource(R.string.sleep_timer_end_of_item)
+                                null -> stringResource(R.string.sleep_timer)
+                            },
+                            onClick = { showSleepDialog = true },
+                            enabled = state.canControl,
+                            active = timer != null,
+                        )
+                        extras.PlaybackButtons(enabled = state.canControl)
+                        if (state.showAudioTracks) {
+                            ActionButton(R.drawable.ic_audio_track, stringResource(R.string.audio_track), onClick = { trackDialog = TrackKind.Audio })
                         }
-                        FilledTonalButton(onClick = { showMoveDialog = true }, enabled = state.movingTo == null) {
-                            Icon(painterResource(R.drawable.ic_devices), contentDescription = null, Modifier.size(18.dp))
-                            Text(stringResource(R.string.move_to), Modifier.padding(start = 8.dp))
+                        if (state.showSubtitleTracks) {
+                            ActionButton(R.drawable.ic_subtitles, stringResource(R.string.subtitles), onClick = { trackDialog = TrackKind.Subtitles })
                         }
-                    }
-                    FlowRow(
-                        Modifier.fillMaxWidth().padding(top = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                            SleepTimerButton(state.sleepTimer, enabled = state.canControl, onClick = { showSleepDialog = true })
-                            extras.PlaybackButtons(enabled = state.canControl)
-                            if (state.showAudioTracks) {
-                                OutlinedButton(onClick = { trackDialog = TrackKind.Audio }) {
-                                    Icon(painterResource(R.drawable.ic_audio_track), contentDescription = null, Modifier.size(18.dp))
-                                    Text(stringResource(R.string.audio_track), Modifier.padding(start = 8.dp))
-                                }
-                            }
-                            if (state.showSubtitleTracks) {
-                                OutlinedButton(onClick = { trackDialog = TrackKind.Subtitles }) {
-                                    Icon(painterResource(R.drawable.ic_subtitles), contentDescription = null, Modifier.size(18.dp))
-                                    Text(stringResource(R.string.subtitles), Modifier.padding(start = 8.dp))
-                                }
-                            }
                     }
                     Spacer(Modifier.height(16.dp))
                 }
@@ -368,28 +361,19 @@ fun RemoteScreen(
 @Composable
 internal fun NothingPlaying(onBrowse: () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().padding(top = 48.dp, bottom = 32.dp),
+        Modifier.fillMaxWidth().padding(top = 32.dp, bottom = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(
-            Modifier
-                .size(96.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painterResource(R.drawable.ic_play),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(48.dp),
-            )
-        }
+        Icon(
+            painterResource(R.drawable.ic_tv),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(48.dp),
+        )
         Text(
             stringResource(R.string.nothing_playing),
             style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(top = 20.dp, bottom = 16.dp),
+            modifier = Modifier.padding(top = 16.dp, bottom = 16.dp),
         )
         Button(onClick = onBrowse) {
             Icon(painterResource(R.drawable.ic_library), contentDescription = null, Modifier.size(18.dp))
@@ -564,28 +548,29 @@ internal fun TransportControls(
     onPlayPause: () -> Unit,
     onNext: () -> Unit,
 ) {
+    val haptics = rememberHaptics()
     Row(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onPrevious, enabled = enabled && (session.hasPrevious || canSeek)) {
+        IconButton(onClick = { haptics.tap(); onPrevious() }, enabled = enabled && (session.hasPrevious || canSeek)) {
             Icon(painterResource(R.drawable.ic_skip_previous), contentDescription = stringResource(R.string.previous), Modifier.size(30.dp))
         }
-        IconButton(onClick = { onSkip(-10) }, enabled = enabled && canSeek) {
+        IconButton(onClick = { haptics.tap(); onSkip(-10) }, enabled = enabled && canSeek) {
             Icon(painterResource(R.drawable.ic_replay_10), contentDescription = stringResource(R.string.back_10_seconds), Modifier.size(28.dp))
         }
-        FilledIconButton(onClick = onPlayPause, enabled = enabled, modifier = Modifier.size(80.dp)) {
+        FilledIconButton(onClick = { haptics.tap(); onPlayPause() }, enabled = enabled, modifier = Modifier.size(80.dp)) {
             Icon(
                 painterResource(if (session.isPaused) R.drawable.ic_play else R.drawable.ic_pause),
                 contentDescription = if (session.isPaused) stringResource(R.string.play) else stringResource(R.string.pause),
                 modifier = Modifier.size(36.dp),
             )
         }
-        IconButton(onClick = { onSkip(30) }, enabled = enabled && canSeek) {
+        IconButton(onClick = { haptics.tap(); onSkip(30) }, enabled = enabled && canSeek) {
             Icon(painterResource(R.drawable.ic_forward_30), contentDescription = stringResource(R.string.forward_30_seconds), Modifier.size(28.dp))
         }
-        IconButton(onClick = onNext, enabled = enabled && session.hasNext) {
+        IconButton(onClick = { haptics.tap(); onNext() }, enabled = enabled && session.hasNext) {
             Icon(painterResource(R.drawable.ic_skip_next), contentDescription = stringResource(R.string.next), Modifier.size(30.dp))
         }
     }
@@ -600,8 +585,9 @@ internal fun VolumeControl(
     onVolumeChange: (Int) -> Unit,
     onToggleMute: () -> Unit,
 ) {
+    val haptics = rememberHaptics()
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        FilledTonalIconButton(onClick = onToggleMute, enabled = showMute) {
+        FilledTonalIconButton(onClick = { haptics.tap(); onToggleMute() }, enabled = showMute) {
             Icon(
                 painterResource(if (isMuted) R.drawable.ic_volume_off else R.drawable.ic_volume_up),
                 contentDescription = if (isMuted) stringResource(R.string.unmute) else stringResource(R.string.mute),
@@ -621,22 +607,37 @@ internal fun VolumeControl(
 
 private enum class TrackKind { Audio, Subtitles }
 
-/** Shows the time left while a timer runs. */
+/** An icon with its name under it, for the actions under the playback controls. [active] marks a setting that's on. */
 @Composable
-private fun SleepTimerButton(timer: SleepTimer.Mode?, enabled: Boolean, onClick: () -> Unit) {
-    val label = when (timer) {
-        is SleepTimer.Mode.At -> stringResource(R.string.sleep_timer_remaining, formatTicks(timer.remainingMillis() * 10_000L))
-        is SleepTimer.Mode.EndOfItem -> stringResource(R.string.sleep_timer_end_of_item)
-        null -> stringResource(R.string.sleep_timer)
+internal fun ActionButton(icon: Int, label: String, onClick: () -> Unit, enabled: Boolean = true, active: Boolean = false) {
+    val haptics = rememberHaptics()
+    val colors = MaterialTheme.colorScheme
+    val tint = when {
+        !enabled -> colors.onSurface.copy(alpha = 0.38f)
+        active -> colors.primary
+        else -> colors.onSurface
     }
-    val content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
-        Icon(painterResource(R.drawable.ic_bedtime), contentDescription = null, Modifier.size(18.dp))
-        Text(label, Modifier.padding(start = 8.dp))
-    }
-    if (timer != null) {
-        FilledTonalButton(onClick = onClick, enabled = enabled, content = content)
-    } else {
-        OutlinedButton(onClick = onClick, enabled = enabled, content = content)
+    Column(
+        Modifier
+            .width(76.dp)
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(enabled = enabled, role = Role.Button) {
+                haptics.tap()
+                onClick()
+            }
+            .padding(vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(painterResource(icon), contentDescription = null, tint = tint)
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (enabled && !active) colors.onSurfaceVariant else tint,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 6.dp),
+        )
     }
 }
 
@@ -706,8 +707,9 @@ private fun TrackDialog(
         text = {
             LazyColumn {
                 items(tracks, key = { it.index }) { track ->
+                    val haptics = rememberHaptics()
                     ListItem(
-                        modifier = Modifier.clickable { onPick(track.index) },
+                        modifier = Modifier.clickable { haptics.select(); onPick(track.index) },
                         leadingContent = { RadioButton(selected = track.index == selected, onClick = null) },
                     ) {
                         Text(track.title)

@@ -85,11 +85,15 @@ fun LiveTvScreen(
     )
     val currentOnPlaybackStarted by rememberUpdatedState(onPlaybackStarted)
 
+    val haptics = dev.jellyremote.ui.common.rememberHaptics()
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
                 is LiveTvEvent.PlaybackStarted -> currentOnPlaybackStarted(event.session)
-                is LiveTvEvent.Message -> snackbarHostState.showSnackbar(event.text)
+                is LiveTvEvent.Message -> {
+                    if (event.succeeded) haptics.confirm()
+                    snackbarHostState.showSnackbar(event.text)
+                }
             }
         }
     }
@@ -267,8 +271,8 @@ private fun ChannelDialog(
                     }
                     Text(
                         listOfNotNull(whenText, program.category?.let { categoryLabel(it) }).joinToString(" · "),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(program.name, style = MaterialTheme.typography.titleMedium)
                     program.episodeTitle?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }

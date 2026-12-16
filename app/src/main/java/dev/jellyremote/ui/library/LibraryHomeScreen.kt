@@ -89,7 +89,13 @@ fun LibraryHomeScreen(
                         ListItem(
                             modifier = Modifier.clickable { onOpenLibrary(library) },
                             leadingContent = {
-                                val icon = if (library.type == LibraryType.LiveTv) R.drawable.ic_tv else R.drawable.ic_library
+                                val icon = when (library.type) {
+                                    LibraryType.Movies -> R.drawable.ic_movie
+                                    LibraryType.Shows -> R.drawable.ic_tv_gen
+                                    LibraryType.Music -> R.drawable.ic_music_note
+                                    LibraryType.LiveTv -> R.drawable.ic_live_tv
+                                    LibraryType.Other -> R.drawable.ic_folder
+                                }
                                 Icon(painterResource(icon), contentDescription = null)
                             },
                         ) {
@@ -109,7 +115,7 @@ fun SectionTitle(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
     )
 }

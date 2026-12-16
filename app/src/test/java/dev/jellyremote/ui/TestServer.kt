@@ -2,6 +2,7 @@ package dev.jellyremote.ui
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
@@ -68,7 +69,7 @@ fun ComposeRule.signInToTestServer() {
     onNodeWithText("Username").performTextInput(TestServer.user!!)
     if (TestServer.password.isNotEmpty()) onNodeWithText("Password").performTextInput(TestServer.password)
     clickText("Sign in")
-    waitForText("Sign out")
+    waitFor(hasContentDescription("More options"))
 }
 
 /** A channel with a program on right now, which the test server's guide should have. */

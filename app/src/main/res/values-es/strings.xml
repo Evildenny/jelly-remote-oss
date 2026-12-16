@@ -149,4 +149,6 @@
     <string name="notification_sleep_30">Temporizador: 30 minutos</string>
     <string name="notification_sleep_off">Desactivar temporizador</string>
     <string name="remote_app_not_open_help">¿Jellyfin está abierta y aun así ves esto?</string>
+    <string name="more_options">Más opciones</string>
+    <string name="change">Cambiar</string>
 </resources>

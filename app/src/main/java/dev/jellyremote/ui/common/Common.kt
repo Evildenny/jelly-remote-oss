@@ -68,7 +68,7 @@ fun ErrorBanner(message: String, modifier: Modifier = Modifier) {
 fun VersionFooter(modifier: Modifier = Modifier) {
     Text(
         stringResource(R.string.version_footer, BuildConfig.VERSION_NAME),
-        style = MaterialTheme.typography.labelSmall,
+        style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
         modifier = modifier.fillMaxWidth().padding(16.dp),

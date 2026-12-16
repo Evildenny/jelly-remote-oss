@@ -181,6 +181,7 @@ dependencies {
     if (hasPro) "proImplementation"(libs.media3.exoplayer.hls)
     if (hasPro) "proImplementation"(libs.media3.ui)
     if (hasPro) "proImplementation"(libs.billing.ktx) // Google Play Billing: the Pro unlock
+    if (hasPro) "proImplementation"(libs.play.review.ktx) // Google Play's in-app review sheet
     implementation(libs.okhttp) // Emby's API (and WebSockets); the Jellyfin SDK brings the same version
     implementation(libs.coil.network.okhttp) // posters over the same OkHttp the SDK uses
     implementation(libs.kotlinx.coroutines.android)

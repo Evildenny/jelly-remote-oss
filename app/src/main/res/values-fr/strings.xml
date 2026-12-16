@@ -149,4 +149,6 @@
     <string name="notification_sleep_30">Minuterie : 30 minutes</string>
     <string name="notification_sleep_off">Désactiver la minuterie</string>
     <string name="remote_app_not_open_help">Jellyfin est ouverte mais ce message reste ?</string>
+    <string name="more_options">Plus d’options</string>
+    <string name="change">Modifier</string>
 </resources>

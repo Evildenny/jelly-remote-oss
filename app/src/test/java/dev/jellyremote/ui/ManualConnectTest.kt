@@ -2,6 +2,7 @@ package dev.jellyremote.ui
 
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -109,7 +110,7 @@ class ManualConnectTest {
             // The device list has loaded when either devices or the empty-state message are shown.
             composeRule.waitUntil(timeoutMillis = 30_000) {
                 composeRule.onAllNodes(hasText("Play on", substring = true)).fetchSemanticsNodes().isNotEmpty() &&
-                    composeRule.onAllNodes(hasText("Sign out")).fetchSemanticsNodes().isNotEmpty()
+                    composeRule.onAllNodes(hasContentDescription("More options")).fetchSemanticsNodes().isNotEmpty()
             }
             // Give the first sessions poll time to finish, then make sure it didn't fail.
             composeRule.waitUntil(timeoutMillis = 15_000) {

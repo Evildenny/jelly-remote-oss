@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -192,18 +194,31 @@ fun TargetBanner(
             }
         }
     }
+    if (!isProblem) {
+        // Where things will play: a plain row, not a box.
+        Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Icon(painterResource(R.drawable.ic_tv), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                text,
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(start = 12.dp),
+            )
+            TextButton(onClick = onChooseDevice) { Text(stringResource(R.string.change)) }
+        }
+        return
+    }
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = if (isProblem) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = if (isProblem) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer,
+        color = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer,
         shape = MaterialTheme.shapes.medium,
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
             Text(text, style = MaterialTheme.typography.bodyMedium)
-            if (isProblem) {
-                OutlinedButton(onClick = onChooseDevice, modifier = Modifier.padding(top = 4.dp)) {
-                    Text(stringResource(R.string.choose_device))
-                }
+            OutlinedButton(onClick = onChooseDevice, modifier = Modifier.padding(top = 4.dp)) {
+                Text(stringResource(R.string.choose_device))
             }
         }
     }

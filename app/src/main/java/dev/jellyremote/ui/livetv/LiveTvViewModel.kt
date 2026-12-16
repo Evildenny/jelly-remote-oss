@@ -13,6 +13,7 @@ import dev.jellyremote.data.livetv.Program
 import dev.jellyremote.data.remote.PlayOutcome
 import dev.jellyremote.data.remote.PlaybackTarget
 import dev.jellyremote.data.remote.PlaybackWaker
+import dev.jellyremote.review.ReviewPrompt
 import dev.jellyremote.data.remote.RemoteControlRepository
 import dev.jellyremote.data.remote.RemoteSession
 import dev.jellyremote.data.remote.currentTarget
@@ -93,7 +94,8 @@ data class LiveTvUiState(
 
 sealed interface LiveTvEvent {
     data class PlaybackStarted(val session: RemoteSession) : LiveTvEvent
-    data class Message(val text: String) : LiveTvEvent
+    /** [succeeded] marks a finished action, for a confirming haptic. */
+    data class Message(val text: String, val succeeded: Boolean = false) : LiveTvEvent
 }
 
 @HiltViewModel
@@ -102,6 +104,7 @@ class LiveTvViewModel @Inject constructor(
     private val liveTv: LiveTvRepository,
     private val remoteControl: RemoteControlRepository,
     private val waker: PlaybackWaker,
+    private val reviewPrompt: ReviewPrompt = ReviewPrompt.None,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(initialState())
@@ -219,6 +222,7 @@ class LiveTvViewModel @Inject constructor(
                     is PlayOutcome.Failed -> LiveTvEvent.Message(outcome.message)
                 },
             )
+            if (outcome is PlayOutcome.Started) reviewPrompt.recordWin()
         }
     }
 

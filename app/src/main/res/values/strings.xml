@@ -152,4 +152,6 @@
     <string name="remote_app_not_open_help">Jellyfin is open but this still shows?</string>
     <!-- Troubleshooting for "isn't open" while it is; empty where it doesn't apply (Emby). -->
     <string name="remote_app_not_open_help_url" translatable="false">https://github.com/Evildenny/jelly-remote-oss#jellyfin-isnt-open</string>
+    <string name="more_options">More options</string>
+    <string name="change">Change</string>
 </resources>
