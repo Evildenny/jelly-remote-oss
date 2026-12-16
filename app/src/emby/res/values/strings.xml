@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from main's strings: the ones naming Jellyfin or Jelly Remote, for the Emby build. -->
+<resources>
+    <string name="app_name" translatable="false">Remote for Emby</string>
+    <string name="version_footer">Remote for Emby %1$s</string>
+    <string name="error_not_jellyfin">Unexpected response. Is this an Emby server?</string>
+    <string name="error_server_not_found">No Emby server found at \"%1$s\".</string>
+    <string name="servers_looking">Looking for Emby servers…</string>
+    <string name="devices_none_body">Open an Emby app on your TV, computer or another phone, signed in as the same user. It will show up here.</string>
+    <string name="remote_app_not_open_title">The Emby app on %1$s isn\'t open</string>
+    <string name="remote_app_not_open_body">The TV remote still works. Open Emby on the TV to control playback here.</string>
+    <string name="move_no_targets">No other devices can play this right now. Open an Emby app on another device, signed in as the same user.</string>
+    <string name="remote_app_not_open_help_url" translatable="false"></string>
+</resources>

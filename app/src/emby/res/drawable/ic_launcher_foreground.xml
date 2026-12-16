@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+<!-- Remote for Emby: Jelly Remote's colors and signal, on a handheld remote with a play button. -->
+    <path android:pathData="M43.39,26.39 A15,15 0 0,1 64.61,26.39"
+        android:strokeColor="#4FB8B0" android:strokeWidth="2.6"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M47.28,30.28 A9.5,9.5 0 0,1 60.72,30.28"
+        android:strokeColor="#7FE7DC" android:strokeWidth="2.6"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M48,38 h12 a7,7 0 0 1 7,7 v32 a7,7 0 0 1 -7,7 h-12 a7,7 0 0 1 -7,-7 v-32 a7,7 0 0 1 7,-7 z"
+        android:fillColor="#FF7A90" />
+    <path android:pathData="M54,44.5 a8.5,8.5 0 1,0 0.01,0 Z"
+        android:fillColor="#FFFFFF" />
+    <path android:pathData="M51.6,48.6 L51.6,57.4 L59.2,53 Z"
+        android:fillColor="#FF7A90" />
+    <path android:pathData="M45.6,67 a1.9,1.9 0 1,0 3.8,0 a1.9,1.9 0 1,0 -3.8,0 Z M52.1,67 a1.9,1.9 0 1,0 3.8,0 a1.9,1.9 0 1,0 -3.8,0 Z M58.6,67 a1.9,1.9 0 1,0 3.8,0 a1.9,1.9 0 1,0 -3.8,0 Z M45.6,74.5 a1.9,1.9 0 1,0 3.8,0 a1.9,1.9 0 1,0 -3.8,0 Z M52.1,74.5 a1.9,1.9 0 1,0 3.8,0 a1.9,1.9 0 1,0 -3.8,0 Z M58.6,74.5 a1.9,1.9 0 1,0 3.8,0 a1.9,1.9 0 1,0 -3.8,0 Z"
+        android:fillColor="#FFD0D8" />
+</vector>

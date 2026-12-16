@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+<!-- One colour, for themed icons: the play button is cut out of the bell. -->
+    <path android:pathData="M40.57,28.23 A23.41,23.41 0 0,1 67.43,28.23"
+        android:strokeColor="#FF000000" android:strokeWidth="2.56"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M43.51,32.43 A18.29,18.29 0 0,1 64.49,32.43"
+        android:strokeColor="#FF000000" android:strokeWidth="2.56"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M43.02,66.07 L43.35,66.50 L43.65,66.93 L43.94,67.36 L44.19,67.79 L44.39,68.22 L44.55,68.65 L44.64,69.08 L44.67,69.51 L44.64,69.94 L44.55,70.37 L44.39,70.80 L44.19,71.23 L43.94,71.66 L43.65,72.09 L43.35,72.52 L43.02,72.95 L42.70,73.38 L42.39,73.81 L42.11,74.24 L41.86,74.67 L41.66,75.10 L41.50,75.53 L41.41,75.96 L41.38,76.39 L41.41,76.82 L41.50,77.25 L41.66,77.68 L41.86,78.11 L42.11,78.54 L42.39,78.97 L42.70,79.40 L43.02,79.83 L43.35,80.26 L43.65,80.69 L43.94,81.12 L44.19,81.55 L44.39,81.98 L44.55,82.41 L44.64,82.84 L44.67,83.27"
+        android:strokeColor="#FF000000" android:strokeWidth="2.34"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M50.34,66.07 L50.66,66.42 L50.97,66.77 L51.26,67.12 L51.51,67.46 L51.71,67.81 L51.86,68.16 L51.96,68.51 L51.99,68.85 L51.96,69.20 L51.86,69.55 L51.71,69.90 L51.51,70.24 L51.26,70.59 L50.97,70.94 L50.66,71.29 L50.34,71.63 L50.02,71.98 L49.71,72.33 L49.43,72.68 L49.18,73.02 L48.97,73.37 L48.82,73.72 L48.73,74.07 L48.70,74.41 L48.73,74.76 L48.82,75.11 L48.97,75.46 L49.18,75.80 L49.43,76.15 L49.71,76.50 L50.02,76.85 L50.34,77.20 L50.66,77.54 L50.97,77.89 L51.26,78.24 L51.51,78.59 L51.71,78.93 L51.86,79.28 L51.96,79.63 L51.99,79.98"
+        android:strokeColor="#FF000000" android:strokeWidth="2.34"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M57.66,66.07 L57.98,66.50 L58.29,66.93 L58.57,67.36 L58.82,67.79 L59.03,68.22 L59.18,68.65 L59.27,69.08 L59.30,69.51 L59.27,69.94 L59.18,70.37 L59.03,70.80 L58.82,71.23 L58.57,71.66 L58.29,72.09 L57.98,72.52 L57.66,72.95 L57.34,73.38 L57.03,73.81 L56.74,74.24 L56.49,74.67 L56.29,75.10 L56.14,75.53 L56.04,75.96 L56.01,76.39 L56.04,76.82 L56.14,77.25 L56.29,77.68 L56.49,78.11 L56.74,78.54 L57.03,78.97 L57.34,79.40 L57.66,79.83 L57.98,80.26 L58.29,80.69 L58.57,81.12 L58.82,81.55 L59.03,81.98 L59.18,82.41 L59.27,82.84 L59.30,83.27"
+        android:strokeColor="#FF000000" android:strokeWidth="2.34"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M64.98,66.07 L65.30,66.42 L65.61,66.77 L65.89,67.12 L66.14,67.46 L66.34,67.81 L66.50,68.16 L66.59,68.51 L66.62,68.85 L66.59,69.20 L66.50,69.55 L66.34,69.90 L66.14,70.24 L65.89,70.59 L65.61,70.94 L65.30,71.29 L64.98,71.63 L64.65,71.98 L64.35,72.33 L64.06,72.68 L63.81,73.02 L63.61,73.37 L63.45,73.72 L63.36,74.07 L63.33,74.41 L63.36,74.76 L63.45,75.11 L63.61,75.46 L63.81,75.80 L64.06,76.15 L64.35,76.50 L64.65,76.85 L64.98,77.20 L65.30,77.54 L65.61,77.89 L65.89,78.24 L66.14,78.59 L66.34,78.93 L66.50,79.28 L66.59,79.63 L66.62,79.98"
+        android:strokeColor="#FF000000" android:strokeWidth="2.34"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M34.98,60.59 a3.80,2.93 0 1,0 7.61,0 a3.80,2.93 0 1,0 -7.61,0 Z M42.59,60.59 a3.80,2.93 0 1,0 7.61,0 a3.80,2.93 0 1,0 -7.61,0 Z M50.20,60.59 a3.80,2.93 0 1,0 7.61,0 a3.80,2.93 0 1,0 -7.61,0 Z M57.80,60.59 a3.80,2.93 0 1,0 7.61,0 a3.80,2.93 0 1,0 -7.61,0 Z M65.41,60.59 a3.80,2.93 0 1,0 7.61,0 a3.80,2.93 0 1,0 -7.61,0 Z"
+        android:fillColor="#FF000000" />
+    <path android:pathData="M34.98,60.59 A19.02,19.76 0 0,1 73.02,60.59 Z M51.62,46.52 L51.62,58.56 L62.05,52.54 Z"
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd" />
+</vector>
